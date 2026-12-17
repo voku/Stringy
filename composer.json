@@ -37,11 +37,11 @@
         "ext-json": "*",
         "defuse/php-encryption": "~2.0",
         "voku/arrayy": "~7.8",
-        "voku/urlify": "~5.0",
+        "voku/urlify": "~6.0",
         "voku/anti-xss": "~4.1",
         "voku/email-check": "~3.1",
-        "voku/portable-ascii": "~2.0",
-        "voku/portable-utf8": "~6.1.0"
+        "voku/portable-ascii": "^3.0",
+        "voku/portable-utf8": "^7.0"
     },
     "require-dev": {
         "phpunit/phpunit": "~7.0 || ~8.0 || ~9.0 || ~10.0 || ~11.0 || ~12.0 || ~13.0",

@@ -1402,7 +1402,7 @@ final class StringyOrigTest extends \PHPUnit\Framework\TestCase
         $obj = new S();
         $array = $charsArray->invoke($obj);
 
-        static::assertSame(['य'], $array['Ya']);
+        static::assertSame(['Я'], $array['Ya']);
     }
 
     /**
