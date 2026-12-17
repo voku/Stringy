@@ -5130,7 +5130,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      *
      * @psalm-mutation-free
      *
-     * @return array<string, array<int, string>>
+     * @return array<int|string, list<string>>
      *                                           <p>An array of replacements.</p>
      *
      * @deprecated   this is only here for backward-compatibly reasons
