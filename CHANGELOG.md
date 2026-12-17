@@ -1,5 +1,9 @@
 # Changelog
 
+### 8.0.0 (unreleased)
+- breaking (output): update vendor lib "voku/portable-ascii" to "^3.0" and "voku/portable-utf8" to "^7.0": "toAscii()", "slugify()" and the other transliterating methods give a different output for e.g. Greek (ELOT 743), Hindi / Devanagari, Arabic and Ukrainian text (see the CHANGELOG of voku/portable-ascii 3.0.0)
+- tests: "charsArrayWithMultiLanguageValues()['Ya']" is now ['Я'] (the Devanagari "य" gives "ya" in portable-ascii 3.0)
+
 ### 7.0.1 (2026-04-24)
 - fix: improve Composer distribution archive metadata by excluding dev-only files from release archives
 
