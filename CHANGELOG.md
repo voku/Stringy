@@ -1,6 +1,6 @@
 # Changelog
 
-### 8.0.0 (unreleased)
+### 8.0.0 (2026-12-17)
 - breaking (output): update vendor lib "voku/portable-ascii" to "^3.0" and "voku/portable-utf8" to "^7.0": "toAscii()", "slugify()" and the other transliterating methods give a different output for e.g. Greek (ELOT 743), Hindi / Devanagari, Arabic and Ukrainian text (see the CHANGELOG of voku/portable-ascii 3.0.0)
 - breaking: require "voku/urlify" "~6.0" (urlify 6.0 uses "voku/portable-ascii" 3.0 and "voku/portable-utf8" 7.0)
 - tests: "charsArrayWithMultiLanguageValues()['Ya']" is now ['Я'] (the Devanagari "य" gives "ya" in portable-ascii 3.0)
