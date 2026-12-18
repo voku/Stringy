@@ -17,3 +17,6 @@
 /phpunit.legacy.xml.dist export-ignore
 /phpunit.xml.dist export-ignore
 /psalm.xml export-ignore
+/infection.json.dist export-ignore
+/phpunit.13.xml.dist export-ignore
+/renovate.json export-ignore
