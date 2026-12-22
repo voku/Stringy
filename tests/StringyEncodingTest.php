@@ -1,0 +1,161 @@
+<?php
+
+require_once __DIR__ . '/../src/Stringy.php';
+
+use Stringy\Stringy as S;
+
+/**
+ * A string in another encoding than UTF-8 gives the same result as the same string in UTF-8, and the result keeps the
+ * encoding, so that the next call works, too.
+ *
+ * @internal
+ */
+final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
+{
+    /**
+     * @return array<string, array{0: string, 1: string, 2: array<int, mixed>, 3: string}>
+     */
+    public static function methodProvider(): array
+    {
+        return [
+            // method => string, method, arguments, expected (all of them are converted to the encoding)
+            'afterFirst'            => ['äöüäöü', 'afterFirst', ['ö'], 'üäöü'],
+            'afterFirstIgnoreCase'  => ['äöüäöü', 'afterFirstIgnoreCase', ['Ö'], 'üäöü'],
+            'afterLast'             => ['äöüäöé', 'afterLast', ['ö'], 'é'],
+            'afterLastIgnoreCase'   => ['äöüäöé', 'afterLastIgnoreCase', ['Ö'], 'é'],
+            'at'                    => ['äöü', 'at', [1], 'ö'],
+            'at, from the end'      => ['äöü', 'at', [-1], 'ü'],
+            'beforeFirst'           => ['äöüäöü', 'beforeFirst', ['ö'], 'ä'],
+            'beforeFirstIgnoreCase' => ['äöüäöü', 'beforeFirstIgnoreCase', ['Ö'], 'ä'],
+            'beforeLast'            => ['äöüäöü', 'beforeLast', ['ö'], 'äöüä'],
+            'beforeLastIgnoreCase'  => ['äöüäöü', 'beforeLastIgnoreCase', ['Ö'], 'äöüä'],
+            'dasherize'             => ['ÖlÜber äpfel', 'dasherize', [], 'öl-über-äpfel'],
+            'delimit'               => ['ÖlÜber äpfel', 'delimit', ['ß'], 'ölßüberßäpfel'],
+            'first'                 => ['äöü', 'first', [2], 'äö'],
+            'pad'                   => ['äö', 'pad', [5, 'éß', 'left'], 'éßéäö'],
+            'padBoth'               => ['äö', 'padBoth', [4, 'é'], 'éäöé'],
+            'padLeft'               => ['äö', 'padLeft', [4, 'é'], 'ééäö'],
+            'padRight'              => ['äö', 'padRight', [4, 'é'], 'äöéé'],
+            'reverse'               => ['äöüß', 'reverse', [], 'ßüöä'],
+            'shortenAfterWord'      => ['Öl über Äpfel', 'shortenAfterWord', [9, 'é'], 'Öl überé'],
+            'surround'              => ['äöü', 'surround', ['é'], 'éäöüé'],
+            'underscored'           => ['ÖlÜber äpfel', 'underscored', [], 'öl_über_äpfel'],
+        ];
+    }
+
+    /**
+     * @dataProvider methodProvider
+     *
+     * @param array<int, mixed> $arguments
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('methodProvider')]
+    public function testSameResultAsWithUtf8(string $str, string $method, array $arguments, string $expected)
+    {
+        foreach (['UTF-8', 'ISO-8859-1', 'UTF-16BE'] as $encoding) {
+            $argumentsInEncoding = [];
+            foreach ($arguments as $argument) {
+                $argumentsInEncoding[] = \is_string($argument) && $argument !== 'left'
+                    ? \mb_convert_encoding($argument, $encoding, 'UTF-8')
+                    : $argument;
+            }
+
+            $result = S::create(\mb_convert_encoding($str, $encoding, 'UTF-8'), $encoding)->{$method}(...$argumentsInEncoding);
+
+            static::assertInstanceOf(S::class, $result);
+            static::assertSame($encoding, $result->getEncoding());
+            static::assertSame($expected, \mb_convert_encoding($result->toString(), 'UTF-8', $encoding), $encoding);
+        }
+    }
+
+    public function testOffsetGetInTheEncoding()
+    {
+        $stringy = S::create("\xE4\xF6\xFC", 'ISO-8859-1');
+
+        static::assertSame("\xF6", $stringy[1]);
+        static::assertSame("\xE4", $stringy[-3]);
+    }
+
+    public function testOffsetGetThrowsForTheLengthInTheEncoding()
+    {
+        $this->expectException(\OutOfBoundsException::class);
+
+        S::create("\x00\xE4\x00\xF6", 'UTF-16BE')->offsetGet(2);
+    }
+
+    public function testShuffleAndRandomStringInTheEncoding()
+    {
+        $chars = "\xE4\xF6\xFC\xDF";
+
+        $shuffled = S::create($chars, 'ISO-8859-1')->shuffle();
+        static::assertSame('ISO-8859-1', $shuffled->getEncoding());
+        static::assertSame(\count_chars($chars, 1), \count_chars($shuffled->toString(), 1));
+
+        $random = S::create('', 'ISO-8859-1')->appendRandomString(50, $chars);
+        static::assertSame('ISO-8859-1', $random->getEncoding());
+        static::assertSame(50, \strspn($random->toString(), $chars));
+    }
+
+    public function testReplaceFirstAndLastKeepTheOtherCharacters()
+    {
+        $stringy = S::create("\xFCber D\xF6sseld\xF6rf", 'ISO-8859-1');
+
+        static::assertSame("\xFCber D\xFCsseld\xF6rf", $stringy->replaceFirst("\xF6", "\xFC")->toString());
+        static::assertSame("\xFCber D\xF6sseld\xFCrf", $stringy->replaceLast("\xF6", "\xFC")->toString());
+    }
+
+    public function testUrlMethodsAndWordsKeepTheEncoding()
+    {
+        foreach (['urlDecode', 'urlDecodeMulti', 'urlDecodeRaw', 'urlDecodeRawMulti', 'urlEncode', 'urlEncodeRaw'] as $method) {
+            static::assertSame('ISO-8859-1', S::create('foo bar', 'ISO-8859-1')->{$method}()->getEncoding(), $method);
+        }
+
+        $words = S::create('foo bar', 'ISO-8859-1')->words('', true);
+        static::assertSame(['foo', 'bar'], \array_map('strval', $words));
+        static::assertSame('ISO-8859-1', $words[0]->getEncoding());
+    }
+
+    public function testNthCountsLineBreaks()
+    {
+        static::assertSame("a\nc", S::create("ab\ndce")->nth(2)->toString());
+        static::assertSame("\nf", S::create("ab\ndéf")->nth(3, 2)->toString());
+        static::assertSame("ab\n", S::create("ab\n")->nth(1)->toString());
+        static::assertSame('a', S::create("ab\n")->nth(0)->toString());
+        static::assertSame('', S::create('ab')->nth(2, 2)->toString());
+        static::assertSame('', S::create('')->nth(0)->toString());
+    }
+
+    public function testInIgnoresTheCaseOfAllLetters()
+    {
+        static::assertTrue(S::create('äÖ')->in('fÄöÜ', false));
+        static::assertFalse(S::create('äÖ')->in('fÄöÜ'));
+        static::assertFalse(S::create('ß')->in('fÄöÜ', false));
+    }
+
+    public function testZeroIsAString()
+    {
+        static::assertSame('Foo', S::create('0Foo')->removeLeft('0')->toString());
+        static::assertSame('Foo', S::create('Foo0')->removeRight('0')->toString());
+        static::assertTrue(S::create('10')->containsAny(['0']));
+        static::assertTrue(S::create('10')->containsAll(['1', '0']));
+        static::assertSame('Foo 0 Bar', S::create('foo 0 bar')->titleizeForHumans(['0'])->toString());
+    }
+
+    public function testReplacementsWithNumbersAsKeys()
+    {
+        // PHP makes integers of the keys "1" and "2"
+        $replacements = ['1' => 'one', '2' => 'two'];
+
+        static::assertSame('one-two', S::create('1 2')->slugify('-', 'en', $replacements)->toString());
+        static::assertSame('one-two', S::create('1 2')->urlify('-', 'en', $replacements)->toString());
+        // one after the other, in the order of the array
+        static::assertSame('c', S::create('a')->urlify('-', 'en', ['a' => 'b', 'b' => 'c'])->toString());
+    }
+
+    public function testReplaceWithEmptyStrings()
+    {
+        static::assertSame('foo', S::create('')->replace('', 'foo')->toString());
+        static::assertSame('', S::create('')->replace('foo', 'bar')->toString());
+        static::assertSame('foo', S::create('foo')->replace('', '')->toString());
+        static::assertSame('foo', S::create('foo')->replace('', 'bar')->toString());
+    }
+}

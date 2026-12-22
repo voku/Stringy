@@ -1,5 +1,16 @@
 # Changelog
 
+### 8.2.0 (unreleased)
+- update vendor lib "voku/portable-utf8" to "^7.1.7" and "voku/portable-ascii" to "^3.1.2": what Stringy did on its own is now done there, and Stringy calls it: "at()", "offsetGet()", "in()", "replace()", "replaceAll()", "surround()", "toSpaces()", "toTabs()" and "underscored()"
+- fix: methods keep the encoding of the string: the results of "afterFirst()", "afterLast()", "beforeLast()", "pad()", "padBoth()", "padLeft()", "padRight()", "words()", the "...IgnoreCase()" variants and "urlDecode()", "urlEncode()" & Co. were always marked as UTF-8
+- fix: an encoding other than UTF-8 gives the same result as UTF-8 in "appendRandomString()", "dasherize()", "delimit()", "reverse()", "shortenAfterWord()", "shuffle()" and "underscored()" (it was not passed on), and in "camelize()", "extractText()", "replaceFirst()", "replaceLast()", "safeTruncate()", "snakeize()", "swapCase()", "titleize()", "titleizeForHumans()" and others (see the CHANGELOG of voku/portable-utf8 7.1.7)
+- fix: "0" is a string like every other in "containsAll()", "containsAny()", "removeLeft()", "removeRight()" and "titleizeForHumans()": "s('0Foo')->removeLeft('0')" gave "0Foo" and is now "Foo"
+- fix: "swapCase()" of characters whose other case has another number of bytes, e.g. "İ", no longer destroys the text after them
+- fix: "replace()" and "replaceAll()" ignoring the case take "$1" in the replacement as text
+- fix: "slugify()" and "urlify()" with numbers as keys of $replacements, e.g. "['1' => 'one']", no longer throw a TypeError
+- fix: "nth()" counts line breaks as characters: s("ab\ncd")->nth(2) gave "ad" and is now "a\nd"
+- fix: "in()" ignores the case of all letters, not only of ASCII letters (which PHP itself no longer does since 8.2)
+
 ### 8.1.0 (2026-12-22)
 - changed (output): update vendor lib "voku/portable-ascii" to "^3.1": "toAscii()" and "slugify()" keep letters that they dropped before, so some slugs change, e.g. "Ḥasan" -> "hasan" (was "asan"), "Быкаў" -> "bykau" (was "byka") and "Ludwig ⅩⅣ" -> "ludwig-xiv" (was "ludwig"). "urlify()" changes for a few letters, e.g. "башҡортса" -> "baskortsa" (was "bask-ortsa"). See the CHANGELOG of voku/portable-ascii 3.1.0.
 - security: update vendor lib "voku/portable-utf8" to "^7.1.5": "isSerialized()" no longer creates the objects from the string it checks (for an enum, PHP still loads the class, as before)
