@@ -1146,7 +1146,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
             return $this->utf8::str_ends_with($this->str, $substring);
         }
 
-        return $this->utf8::str_iends_with($this->str, $substring);
+        return $this->utf8::str_iends_with($this->str, $substring, $this->encoding);
     }
 
     /**
@@ -1172,7 +1172,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
             return $this->utf8::str_ends_with_any($this->str, $substrings);
         }
 
-        return $this->utf8::str_iends_with_any($this->str, $substrings);
+        return $this->utf8::str_iends_with_any($this->str, $substrings, $this->encoding);
     }
 
     /**
@@ -4035,7 +4035,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
             return $this->utf8::str_starts_with($this->str, $substring);
         }
 
-        return $this->utf8::str_istarts_with($this->str, $substring);
+        return $this->utf8::str_istarts_with($this->str, $substring, $this->encoding);
     }
 
     /**
@@ -4061,7 +4061,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
             return $this->utf8::str_starts_with_any($this->str, $substrings);
         }
 
-        return $this->utf8::str_istarts_with_any($this->str, $substrings);
+        return $this->utf8::str_istarts_with_any($this->str, $substrings, $this->encoding);
     }
 
     /**
@@ -4545,7 +4545,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      * s('    fòô    bàř')->toTabs(); // '   fòô bàř'
      * </code>
      *
-     * @param int $tabLength [optional] <p>Number of spaces to replace with a tab. Default: 4</p>
+     * @param int<0, max> $tabLength [optional] <p>Number of spaces to replace with a tab. Default: 4</p>
      *
      * @psalm-mutation-free
      *

@@ -153,6 +153,16 @@ final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
         static::assertFalse($stringy->containsAll(["\xE4", "\xF6"], false));
         static::assertTrue($stringy->containsAny(["\xE4", "\xF6"], false));
         static::assertFalse($stringy->containsAny(["\xF6", "\xFC"], false));
+
+        $apfel = S::create("\xC4pfel", 'ISO-8859-1');
+        static::assertTrue($apfel->startsWith("\xE4", false));
+        static::assertFalse($apfel->startsWith("\xF6", false));
+        static::assertTrue($apfel->startsWithAny(['x', "\xE4P"], false));
+
+        $cafe = S::create("Caf\xE9", 'ISO-8859-1');
+        static::assertTrue($cafe->endsWith("F\xC9", false));
+        static::assertFalse($cafe->endsWith("\xD6", false));
+        static::assertTrue($cafe->endsWithAny(['x', "\xC9"], false));
     }
 
     public function testDefaultAddOnInTheEncoding()

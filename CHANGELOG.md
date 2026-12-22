@@ -2,15 +2,16 @@
 
 ### 8.2.0 (unreleased)
 - update vendor lib "voku/portable-utf8" to "^7.1.7" and "voku/portable-ascii" to "^3.1.2": what Stringy did on its own is now done there, and Stringy calls it: "at()", "offsetGet()", "in()", "replace()", "replaceAll()", "surround()", "toSpaces()", "toTabs()" and "underscored()"
-- changed (output): "voku/portable-ascii" 3.1.1 and 3.1.2 change some slugs and results of "toAscii()": e.g. "ǯuâkk" -> "zuakk" (was "uakk") and "বাড়ি" -> "bari" (was "badi"), see its CHANGELOG. "titleize()" ends a word with "ς" ("ΟΔΟΣ" -> "Οδος"), before PHP 8.3 also "dasherize()", "delimit()" and "underscored()"
+- changed (output): "voku/portable-ascii" 3.1.1 and 3.1.2 change some slugs and results of "toAscii()": e.g. "ǯuâkk" -> "zuakk" (was "uakk") and "বাড়ি" -> "bari" (was "badi"), see its CHANGELOG. "titleize()" ends a word with "ς": "ΩΣ" -> "Ως" (was "Ωσ"), before PHP 8.3 also "ΟΔΟΣ" -> "Οδος" (was "Οδοσ")
 - fix: methods keep the encoding of the string: the results of "afterFirst()", "afterLast()", "beforeLast()", "pad()", "padBoth()", "padLeft()", "padRight()", "words()", the "...IgnoreCase()" variants, "urlDecode()", "urlDecodeRaw()", "urlEncode()" and "urlEncodeRaw()" were always marked as UTF-8
-- fix: an encoding other than UTF-8 gives the same result as UTF-8 (except for a letter whose other case the encoding does not have, e.g. "ÿ" in ISO-8859-1: it stays as it is) in "appendRandomString()", "dasherize()", "delimit()", "reverse()", "shortenAfterWord()", "shuffle()" and "underscored()" (it was not passed on), and in "camelize()", "extractText()", "replaceFirst()", "replaceLast()", "safeTruncate()", "snakeize()", "swapCase()", "titleize()", "titleizeForHumans()" and others (see the CHANGELOG of voku/portable-utf8 7.1.7)
+- fix: an encoding other than UTF-8 gives the same result as UTF-8 (except for a letter whose other case the encoding does not have, e.g. "ÿ" in ISO-8859-1: it stays as it is) in "dasherize()", "delimit()", "reverse()", "shortenAfterWord()", "shuffle()" and "underscored()" (it was not passed on), and in "camelize()", "extractText()", "replaceFirst()", "replaceLast()", "safeTruncate()", "snakeize()", "swapCase()", "titleize()", "titleizeForHumans()" and others (see the CHANGELOG of voku/portable-utf8 7.1.7)
 - fix: "0" is a string like every other in "containsAll()", "containsAny()", "removeLeft()", "removeRight()" and "titleizeForHumans()": "s('0Foo')->removeLeft('0')" gave "0Foo" and is now "Foo"
 - fix: "swapCase()" of characters whose other case has another number of bytes, e.g. "İ", no longer destroys the text after them
 - fix: "replace()" and "replaceAll()" ignoring the case take "$1" in the replacement as text
 - fix: "slugify()" and "urlify()" with numbers as keys of $replacements, e.g. "['1' => 'one']", no longer throw a TypeError
+- fix: "appendRandomString()" takes the characters of $possibleChars in the encoding of the string (in UTF-16 and UTF-32, the default characters are still ASCII)
 - fix: "nth()" counts line breaks as characters: s("ab\ncd")->nth(2) gave "ad" and is now "a\nd"
-- fix: "in()" ignores the case of all letters, not only of ASCII letters (which PHP itself no longer does since 8.2). "in()", "contains()", "containsAll()" and "containsAny()" ignoring the case use the encoding of the string
+- fix: "in()" ignores the case of all letters, not only of ASCII letters (which PHP itself no longer does since 8.2). "in()", "contains()", "containsAll()", "containsAny()", "startsWith()", "startsWithAny()", "endsWith()" and "endsWithAny()" ignoring the case use the encoding of the string
 - fix: "…", the default of "shortenAfterWord()" and "extractText()", is in the encoding of the string, if it has this character
 
 ### 8.1.0 (2026-12-22)
