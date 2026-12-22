@@ -1,8 +1,8 @@
 # Changelog
 
-### Unreleased
+### 8.1.0 (2026-12-22)
 - changed (output): update vendor lib "voku/portable-ascii" to "^3.1": "toAscii()" and "slugify()" keep letters that they dropped before, so some slugs change, e.g. "Ḥasan" -> "hasan" (was "asan"), "Быкаў" -> "bykau" (was "byka") and "Ludwig ⅩⅣ" -> "ludwig-xiv" (was "ludwig"). "urlify()" changes for a few letters, e.g. "башҡортса" -> "baskortsa" (was "bask-ortsa"). See the CHANGELOG of voku/portable-ascii 3.1.0.
-- security: update vendor lib "voku/portable-utf8" to "^7.1.5": "isSerialized()" no longer creates the objects from the string it checks
+- security: update vendor lib "voku/portable-utf8" to "^7.1.5": "isSerialized()" no longer creates the objects from the string it checks (for an enum, PHP still loads the class, as before)
 - docs: the installation example in the README uses the current version
 
 ### 8.0.1 (2026-12-18)
