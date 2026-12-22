@@ -426,6 +426,8 @@ final class StringyTest extends \PHPUnit\Framework\TestCase
             [false, 'FOO bars', 'foo BARS'],
             [false, 'FÒÔ bàřs', 'fòô bàřs', true, 'UTF-8'],
             [false, 'fòô bàřs', 'fòô BÀŘS', true, 'UTF-8'],
+            [false, 'fòô bà', '?', false, 'UTF-8'],
+            [true, 'fòô bà?', '?', false, 'UTF-8'],
         ];
     }
 
