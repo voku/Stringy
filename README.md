@@ -81,7 +81,7 @@ in your composer.json file:
 
 ```json
 "require": {
-    "voku/stringy": "~6.0"
+    "voku/stringy": "^8.0"
 }
 ```
 

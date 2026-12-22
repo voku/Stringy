@@ -3905,6 +3905,25 @@ final class StringyTest extends \PHPUnit\Framework\TestCase
         static::assertSame($str, $stringy->toString());
     }
 
+    public function testLettersOfPortableAscii31()
+    {
+        $testArray = [
+            'Ḥasan'      => ['Hasan', 'hasan'],
+            'ɗan'        => ['dan', 'dan'],
+            'Быкаў'      => ['Bykau', 'bykau'],
+            'башҡортса'  => ['baskortsa', 'baskortsa'],
+            'αὐτός'      => ['aftos', 'aftos'],
+            'Ludwig ⅩⅣ'  => ['Ludwig XIV', 'ludwig-xiv'],
+            'ℌello test' => ['Hello test', 'hello-test'],
+        ];
+
+        foreach ($testArray as $before => $after) {
+            static::assertSame($after[0], S::create($before)->toAscii()->toString(), $before);
+            static::assertSame($after[1], S::create($before)->slugify()->toString(), $before);
+            static::assertSame($after[1], S::create($before)->urlify()->toString(), $before);
+        }
+    }
+
     /**
      * @dataProvider snakeizeProvider()
      *
@@ -6045,7 +6064,7 @@ final class StringyTest extends \PHPUnit\Framework\TestCase
             $misdeclaredUtf8->encode('UTF-8')->toString()
         );
         static::assertSame('foo', S::create('😀foo')->toAscii()->toString());
-        static::assertSame('ello-test', S::create('ℌello test')->slugify()->toString());
+        static::assertSame('test', S::create('中 test')->slugify()->toString());
     }
 
     /**
