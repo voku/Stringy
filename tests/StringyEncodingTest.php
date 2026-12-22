@@ -105,8 +105,15 @@ final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
 
     public function testUrlMethodsAndWordsKeepTheEncoding()
     {
-        foreach (['urlDecode', 'urlDecodeMulti', 'urlDecodeRaw', 'urlDecodeRawMulti', 'urlEncode', 'urlEncodeRaw'] as $method) {
+        foreach (['urlDecode', 'urlDecodeRaw', 'urlEncode', 'urlEncodeRaw'] as $method) {
             static::assertSame('ISO-8859-1', S::create('foo bar', 'ISO-8859-1')->{$method}()->getEncoding(), $method);
+        }
+
+        // these two convert everything to UTF-8
+        foreach (['urlDecodeMulti', 'urlDecodeRawMulti'] as $method) {
+            $result = S::create('D%FCsseldorf', 'ISO-8859-1')->{$method}();
+            static::assertSame('Düsseldorf', $result->toString(), $method);
+            static::assertSame('UTF-8', $result->getEncoding(), $method);
         }
 
         $words = S::create('foo bar', 'ISO-8859-1')->words('', true);
@@ -129,6 +136,31 @@ final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
         static::assertTrue(S::create('äÖ')->in('fÄöÜ', false));
         static::assertFalse(S::create('äÖ')->in('fÄöÜ'));
         static::assertFalse(S::create('ß')->in('fÄöÜ', false));
+    }
+
+    public function testSearchIgnoringTheCaseInTheEncoding()
+    {
+        // "\xC4" is "Ä", "\xE4" is "ä" and "\xF6" is "ö"
+        static::assertTrue(S::create("\xE4", 'ISO-8859-1')->in("f\xC4", false));
+        static::assertFalse(S::create("\xE4", 'ISO-8859-1')->in("\xF6", false));
+        static::assertFalse(S::create("\xE4")->in("\xF6", false));
+        static::assertFalse(S::create('foo')->in('', false));
+
+        $stringy = S::create("f\xC4", 'ISO-8859-1');
+        static::assertTrue($stringy->contains("\xE4", false));
+        static::assertFalse($stringy->contains("\xF6", false));
+        static::assertTrue($stringy->containsAll(["\xE4", 'F'], false));
+        static::assertFalse($stringy->containsAll(["\xE4", "\xF6"], false));
+        static::assertTrue($stringy->containsAny(["\xE4", "\xF6"], false));
+        static::assertFalse($stringy->containsAny(["\xF6", "\xFC"], false));
+    }
+
+    public function testDefaultAddOnInTheEncoding()
+    {
+        // "\x85" is "…"
+        static::assertSame("\xFCber\x85", S::create("\xFCber foo", 'WINDOWS-1252')->shortenAfterWord(5)->toString());
+        static::assertSame("\xFCber\x85", S::create("\xFCber foo.", 'WINDOWS-1252')->extractText('', 5)->toString());
+        static::assertSame('foo…', S::create('foo bar', 'ASCII')->shortenAfterWord(5)->toString());
     }
 
     public function testZeroIsAString()

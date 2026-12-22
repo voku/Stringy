@@ -822,7 +822,8 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
         return $this->utf8::str_contains(
             $this->str,
             $needle,
-            $caseSensitive
+            $caseSensitive,
+            $this->encoding
         );
     }
 
@@ -848,7 +849,8 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
         return $this->utf8::str_contains_all(
             $this->str,
             $needles,
-            $caseSensitive
+            $caseSensitive,
+            $this->encoding
         );
     }
 
@@ -874,7 +876,8 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
         return $this->utf8::str_contains_any(
             $this->str,
             $needles,
-            $caseSensitive
+            $caseSensitive,
+            $this->encoding
         );
     }
 
@@ -1809,7 +1812,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      */
     public function in(string $str, bool $caseSensitive = true): bool
     {
-        return $this->utf8::str_contains($str, $this->str, $caseSensitive);
+        return $this->utf8::str_contains($str, $this->str, $caseSensitive, $this->encoding);
     }
 
     /**
@@ -4826,7 +4829,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      */
     public function urlDecodeMulti(): self
     {
-        return static::create($this->utf8::urldecode($this->str), $this->encoding);
+        return static::create($this->utf8::urldecode($this->str), 'UTF-8'); // the result is always UTF-8
     }
 
     /**
@@ -4870,7 +4873,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      */
     public function urlDecodeRawMulti(): self
     {
-        return static::create($this->utf8::rawurldecode($this->str), $this->encoding);
+        return static::create($this->utf8::rawurldecode($this->str), 'UTF-8'); // the result is always UTF-8
     }
 
     /**
