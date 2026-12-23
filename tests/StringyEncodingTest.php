@@ -238,4 +238,10 @@ final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
         static::assertSame('foo', S::create('foo')->replace('', '')->toString());
         static::assertSame('foo', S::create('foo')->replace('', 'bar')->toString());
     }
+
+    public function testReplaceIsCaseSensitiveByDefault()
+    {
+        static::assertSame('Bàř x', S::create('Bàř bàř')->replace('bàř', 'x')->toString());
+        static::assertSame('x x', S::create('Bàř bàř')->replace('bàř', 'x', false)->toString());
+    }
 }
