@@ -1,6 +1,6 @@
 # Changelog
 
-### 8.3.0 (unreleased)
+### 8.3.0 (2026-12-24)
 - update vendor lib "voku/portable-utf8" to "^7.2.0": the methods below have a parameter for the encoding there now, and Stringy passes it on
 - fix: an encoding other than UTF-8 gives the same result as UTF-8 in "after()", "before()", "capitalizePersonalName()", "chars()", "chunk()", "collapseWhitespace()", "extractSpecialCharacters()", "hardWrap()", "hasLowerCase()", "hasUpperCase()", "hexDecode()", "hexEncode()", "humanize()", "is()", "isAlpha()", "isAlphanumeric()", "isBlank()", "isHtml()", "isLowerCase()", "isPrintable()", "isPunctuation()", "isUpperCase()", "isWhitespace()", "kebabCase()", "lineWrap()", "lineWrapAfterWord()", "lines()", "pascalCase()", "regexReplace()", "slugify()", "snakeCase()", "softWrap()", "split()", "stripWhitespace()", "stripeCssMediaQueries()", "stripeEmptyHtmlTags()", "studlyCase()", "toAscii()", "toTransliterate()", "trim()", "trimLeft()", "trimRight()", "urlify()", "words()" and the "...Collection()" variants. Before, most of them gave an empty string for a string such as "Größe" in ISO-8859-1, and "slugify()" gave "gre" (now "grosse")
   - the other strings that a method takes, e.g. $pattern, $separator, $unknown and $replacements, are in the encoding of the string; the defaults, e.g. "\n", work in every encoding
