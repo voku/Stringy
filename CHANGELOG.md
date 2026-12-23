@@ -9,7 +9,7 @@
 - fix: "swapCase()" of characters whose other case has another number of bytes, e.g. "İ", no longer destroys the text after them
 - fix: "replace()" and "replaceAll()" ignoring the case take "$1" in the replacement as text
 - fix: "slugify()" and "urlify()" with numbers as keys of $replacements, e.g. "['1' => 'one']", no longer throw a TypeError
-- fix: "appendRandomString()" takes the characters of $possibleChars in the encoding of the string (for UTF-16 and UTF-32, pass $possibleChars in this encoding: the default characters are ASCII)
+- fix: "appendRandomString()" takes the characters of $possibleChars in the encoding of the string (for UTF-16 and UTF-32, pass $possibleChars in this encoding: the default characters are ASCII; "appendPassword()" has no such parameter and does not work with these two, as before)
 - fix: "nth()" counts line breaks as characters: s("ab\ncd")->nth(2) gave "ad" and is now "a\nd"
 - fix: "in()" ignores the case of all letters, not only of ASCII letters (which PHP itself no longer does since 8.2). "in()", "contains()", "containsAll()", "containsAny()", "startsWith()", "startsWithAny()", "endsWith()" and "endsWithAny()" ignoring the case use the encoding of the string
 - fix: "endsWith()" and "endsWithAny()" ignoring the case are no longer true for "?" if the string ends with a letter such as "é"
