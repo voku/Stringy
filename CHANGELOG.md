@@ -1,5 +1,11 @@
 # Changelog
 
+### 8.3.0 (unreleased)
+- update vendor lib "voku/portable-utf8" to "^7.2.0": the methods below have a parameter for the encoding there now, and Stringy passes it on
+- fix: an encoding other than UTF-8 gives the same result as UTF-8 in "after()", "before()", "capitalizePersonalName()", "chars()", "chunk()", "collapseWhitespace()", "extractSpecialCharacters()", "hasLowerCase()", "hasUpperCase()", "hexDecode()", "hexEncode()", "humanize()", "isAlpha()", "isAlphanumeric()", "isBlank()", "isHtml()", "isLowerCase()", "isPrintable()", "isPunctuation()", "isUpperCase()", "isWhitespace()", "kebabCase()", "lineWrap()", "lineWrapAfterWord()", "lines()", "pascalCase()", "regexReplace()", "slugify()", "snakeCase()", "split()", "stripWhitespace()", "stripeCssMediaQueries()", "stripeEmptyHtmlTags()", "studlyCase()", "toAscii()", "toTransliterate()", "trim()", "trimLeft()", "trimRight()", "urlify()", "words()" and the "...Collection()" variants. Before, most of them gave an empty string for a string such as "Größe" in ISO-8859-1, and "slugify()" gave "gre" (now "grosse"). The other strings that a method takes, e.g. $pattern, are in the encoding of the string
+- fix: "utf8ify()" converts from the encoding of the string, and its result is marked as UTF-8
+- fix: "toLowerCase()" and "toUpperCase()" keep a letter whose other case the encoding does not have, e.g. "ÿ" in ISO-8859-1 (was "?")
+
 ### 8.2.0 (2026-12-23)
 - update vendor lib "voku/portable-utf8" to "^7.1.7" and "voku/portable-ascii" to "^3.1.2": what Stringy did on its own is now done there, and Stringy calls it: "at()", "offsetGet()", "in()", "replace()", "replaceAll()", "surround()", "toSpaces()", "toTabs()" and "underscored()"
 - changed (output): "voku/portable-ascii" 3.1.1 and 3.1.2 change some slugs and results of "toAscii()": e.g. "ǯuâkk" -> "zuakk" (was "uakk") and "বাড়ি" -> "bari" (was "badi"), see its CHANGELOG. "titleize()" ends a word with "ς": "ΩΣ" -> "Ως" (was "Ωσ"), before PHP 8.3 also "ΟΔΟΣ" -> "Οδος" (was "Οδοσ")

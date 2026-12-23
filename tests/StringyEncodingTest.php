@@ -13,33 +13,78 @@ use Stringy\Stringy as S;
 final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
 {
     /**
-     * @return array<string, array{0: string, 1: string, 2: array<int, mixed>, 3: string}>
+     * @return array<string, array{0: string, 1: string, 2: array<int, mixed>, 3: bool|string|string[], 4?: string[]}>
      */
     public static function methodProvider(): array
     {
         return [
-            // method => string, method, arguments, expected (all of them are converted to the encoding)
-            'afterFirst'            => ['äöüäöü', 'afterFirst', ['ö'], 'üäöü'],
-            'afterFirstIgnoreCase'  => ['äöüäöü', 'afterFirstIgnoreCase', ['Ö'], 'üäöü'],
-            'afterLast'             => ['äöüäöé', 'afterLast', ['ö'], 'é'],
-            'afterLastIgnoreCase'   => ['äöüäöé', 'afterLastIgnoreCase', ['Ö'], 'é'],
-            'at'                    => ['äöü', 'at', [1], 'ö'],
-            'at, from the end'      => ['äöü', 'at', [-1], 'ü'],
-            'beforeFirst'           => ['äöüäöü', 'beforeFirst', ['ö'], 'ä'],
-            'beforeFirstIgnoreCase' => ['äöüäöü', 'beforeFirstIgnoreCase', ['Ö'], 'ä'],
-            'beforeLast'            => ['äöüäöü', 'beforeLast', ['ö'], 'äöüä'],
-            'beforeLastIgnoreCase'  => ['äöüäöü', 'beforeLastIgnoreCase', ['Ö'], 'äöüä'],
-            'dasherize'             => ['ÖlÜber äpfel', 'dasherize', [], 'öl-über-äpfel'],
-            'delimit'               => ['ÖlÜber äpfel', 'delimit', ['ß'], 'ölßüberßäpfel'],
-            'first'                 => ['äöü', 'first', [2], 'äö'],
-            'pad'                   => ['äö', 'pad', [5, 'éß', 'left'], 'éßéäö'],
-            'padBoth'               => ['äö', 'padBoth', [4, 'é'], 'éäöé'],
-            'padLeft'               => ['äö', 'padLeft', [4, 'é'], 'ééäö'],
-            'padRight'              => ['äö', 'padRight', [4, 'é'], 'äöéé'],
-            'reverse'               => ['äöüß', 'reverse', [], 'ßüöä'],
-            'shortenAfterWord'      => ['Öl über Äpfel', 'shortenAfterWord', [9, 'é'], 'Öl überé'],
-            'surround'              => ['äöü', 'surround', ['é'], 'éäöüé'],
-            'underscored'           => ['ÖlÜber äpfel', 'underscored', [], 'öl_über_äpfel'],
+            // method => string, method, arguments, expected (all of them are converted to the encoding), encodings
+            'after'                    => ['äöüöß', 'after', ['ö'], 'ü ß'],
+            'afterFirst'               => ['äöüäöü', 'afterFirst', ['ö'], 'üäöü'],
+            'afterFirstIgnoreCase'     => ['äöüäöü', 'afterFirstIgnoreCase', ['Ö'], 'üäöü'],
+            'afterLast'                => ['äöüäöé', 'afterLast', ['ö'], 'é'],
+            'afterLastIgnoreCase'      => ['äöüäöé', 'afterLastIgnoreCase', ['Ö'], 'é'],
+            'at'                       => ['äöü', 'at', [1], 'ö'],
+            'at, from the end'         => ['äöü', 'at', [-1], 'ü'],
+            'before'                   => ['äöü', 'before', ['ö'], 'ä'],
+            'beforeFirst'              => ['äöüäöü', 'beforeFirst', ['ö'], 'ä'],
+            'beforeFirstIgnoreCase'    => ['äöüäöü', 'beforeFirstIgnoreCase', ['Ö'], 'ä'],
+            'beforeLast'               => ['äöüäöü', 'beforeLast', ['ö'], 'äöüä'],
+            'beforeLastIgnoreCase'     => ['äöüäöü', 'beforeLastIgnoreCase', ['Ö'], 'äöüä'],
+            'capitalizePersonalName'   => ['jörg  von örtel', 'capitalizePersonalName', [], 'Jörg von Örtel'],
+            'chars'                    => ['Öl é', 'chars', [], ['Ö', 'l', ' ', 'é']],
+            'chunk'                    => ['Öl für', 'chunk', [2], ['Öl', ' f', 'ür']],
+            'collapseWhitespace'       => ['  Öl  für é ', 'collapseWhitespace', [], 'Öl für é'],
+            'dasherize'                => ['ÖlÜber äpfel', 'dasherize', [], 'öl-über-äpfel'],
+            'delimit'                  => ['ÖlÜber äpfel', 'delimit', ['ß'], 'ölßüberßäpfel'],
+            'extractSpecialCharacters' => ['Öl-über, é?', 'extractSpecialCharacters', [], '-,?'],
+            'first'                    => ['äöü', 'first', [2], 'äö'],
+            'hasLowerCase'             => ['ÄÖü', 'hasLowerCase', [], true],
+            'hasUpperCase'             => ['äöÜ', 'hasUpperCase', [], true],
+            'hexDecode'                => ['ö\xe4', 'hexDecode', [], 'öä'],
+            'hexEncode'                => ['ö€', 'hexEncode', [], 'U+00f6U+20ac', ['UTF-8', 'ISO-8859-15', 'WINDOWS-1252', 'UTF-16BE']],
+            'humanize'                 => ['über_äpfel_id', 'humanize', [], 'Über äpfel'],
+            'isAlpha'                  => ['äÖß', 'isAlpha', [], true],
+            'isAlphanumeric'           => ['äÖ1', 'isAlphanumeric', [], true],
+            'isBlank'                  => ["\u{A0}", 'isBlank', [], true],
+            'isHtml'                   => ['<b>ä</b>', 'isHtml', [], true],
+            'isLowerCase'              => ['äöß', 'isLowerCase', [], true],
+            'isPrintable'              => ['äö', 'isPrintable', [], true],
+            'isPunctuation'            => ['¿?', 'isPunctuation', [], true],
+            'isUpperCase'              => ['ÄÖ', 'isUpperCase', [], true],
+            'isWhitespace'             => ["\u{A0}", 'isWhitespace', [], true],
+            'kebabCase'                => ['Öl über Äpfel', 'kebabCase', [], 'öl-über-äpfel'],
+            'lines'                    => ["Öl\nfür", 'lines', [], ['Öl', 'für']],
+            'lineWrap'                 => ['Ölfür é', 'lineWrap', [3, 'ß', false], 'Ölfßürßé'],
+            'lineWrapAfterWord'        => ['Öl für é', 'lineWrapAfterWord', [4, 'ß', false], 'Ölßfürßé'],
+            'pad'                      => ['äö', 'pad', [5, 'éß', 'left'], 'éßéäö'],
+            'padBoth'                  => ['äö', 'padBoth', [4, 'é'], 'éäöé'],
+            'padLeft'                  => ['äö', 'padLeft', [4, 'é'], 'ééäö'],
+            'padRight'                 => ['äö', 'padRight', [4, 'é'], 'äöéé'],
+            'pascalCase'               => ['öl über äpfel', 'pascalCase', [], 'ÖlÜberÄpfel'],
+            'regexReplace'             => ['Öl über', 'regexReplace', ['(ü)b', '\1é'], 'Öl üéer'],
+            'reverse'                  => ['äöüß', 'reverse', [], 'ßüöä'],
+            'shortenAfterWord'         => ['Öl über Äpfel', 'shortenAfterWord', [9, 'é'], 'Öl überé'],
+            'slugify'                  => ['Öl für Straße', 'slugify', [], 'ol-fur-strasse'],
+            'slugify, replacements'    => ['Öl für é', 'slugify', ['-', 'en', ['ü' => 'ß']], 'ol-fssr-e', ['UTF-8', 'ISO-8859-1']],
+            'snakeCase'                => ['Öl über Äpfel', 'snakeCase', [], 'öl_über_äpfel'],
+            'split'                    => ['Ölßfürßé', 'split', ['ß'], ['Öl', 'für', 'é']],
+            'split, limit'             => ['Ölßfürßé', 'split', ['ß', 2], ['Öl', 'für']],
+            'stripeCssMediaQueries'    => ['ä @media screen { .ö { color: red } }ü', 'stripeCssMediaQueries', [], 'ä ü'],
+            'stripeEmptyHtmlTags'      => ['<p>ä</p><b></b>ö', 'stripeEmptyHtmlTags', [], '<p>ä</p>ö'],
+            'stripWhitespace'          => [' Öl  für é ', 'stripWhitespace', [], 'Ölfüré'],
+            'studlyCase'               => ['öl über äpfel', 'studlyCase', [], 'ÖlÜberÄpfel'],
+            'surround'                 => ['äöü', 'surround', ['é'], 'éäöüé'],
+            'toAscii'                  => ['Öl für Straße', 'toAscii', [], 'Ol fur Strasse'],
+            'toTransliterate'          => ['Öl für Straße', 'toTransliterate', [], 'Ol fur Strasse'],
+            'trim'                     => [' Öl é ', 'trim', [], 'Öl é'],
+            'trim, chars'              => ['äöÖl éöä', 'trim', ['äö'], 'Öl é'],
+            'trimLeft'                 => [' Öl é ', 'trimLeft', [], 'Öl é '],
+            'trimRight'                => [' Öl é ', 'trimRight', [], ' Öl é'],
+            'underscored'              => ['ÖlÜber äpfel', 'underscored', [], 'öl_über_äpfel'],
+            'urlify'                   => ['Öl für Straße', 'urlify', [], 'ol-fur-strasse'],
+            'urlify, replacements'     => ['Öl für é', 'urlify', ['-', 'en', ['ü' => 'ß']], 'ol-fssr-e', ['UTF-8', 'ISO-8859-1']],
+            'words'                    => ['Öl für-é', 'words', [], ['', 'Öl', ' ', 'für-é', '']],
         ];
     }
 
@@ -48,25 +93,103 @@ final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
      *
      * @dataProvider methodProvider
      *
-     * @param array<int, mixed> $arguments
+     * @param array<int, mixed>    $arguments
+     * @param bool|string|string[] $expected
+     * @param string[]             $encodings
      */
     #[\PHPUnit\Framework\Attributes\DataProvider('methodProvider')]
-    public function testSameResultAsWithUtf8(string $str, string $method, array $arguments, string $expected)
+    public function testSameResultAsWithUtf8(string $str, string $method, array $arguments, $expected, array $encodings = ['UTF-8', 'ISO-8859-1', 'UTF-16BE'])
     {
-        foreach (['UTF-8', 'ISO-8859-1', 'UTF-16BE'] as $encoding) {
+        foreach ($encodings as $encoding) {
             $argumentsInEncoding = [];
             foreach ($arguments as $argument) {
-                $argumentsInEncoding[] = \is_string($argument) && $argument !== 'left'
-                    ? \mb_convert_encoding($argument, $encoding, 'UTF-8')
-                    : $argument;
+                if (\is_array($argument)) {
+                    $argumentsInEncoding[] = \array_combine(
+                        self::convert(\array_keys($argument), $encoding, 'UTF-8'),
+                        self::convert(\array_values($argument), $encoding, 'UTF-8')
+                    );
+                } else {
+                    $argumentsInEncoding[] = \is_string($argument) && !\in_array($argument, ['left', 'en'], true)
+                        ? \mb_convert_encoding($argument, $encoding, 'UTF-8')
+                        : $argument;
+                }
             }
 
             $result = S::create(\mb_convert_encoding($str, $encoding, 'UTF-8'), $encoding)->{$method}(...$argumentsInEncoding);
 
-            static::assertInstanceOf(S::class, $result);
-            static::assertSame($encoding, $result->getEncoding());
-            static::assertSame($expected, \mb_convert_encoding($result->toString(), 'UTF-8', $encoding), $encoding);
+            if (\is_bool($expected)) {
+                static::assertSame($expected, $result, $encoding);
+
+                continue;
+            }
+
+            $strings = [];
+            foreach (\is_array($result) ? $result : [$result] as $item) {
+                if ($method !== 'chars') { // the only one that gives strings
+                    static::assertInstanceOf(S::class, $item);
+                    static::assertSame($encoding, $item->getEncoding());
+                }
+                $strings[] = (string) $item;
+            }
+
+            static::assertSame((array) $expected, self::convert($strings, 'UTF-8', $encoding), $encoding);
         }
+    }
+
+    /**
+     * A string that is not ASCII, but marked as such, is read as UTF-8, and "&lt;" does not become "<".
+     */
+    public function testAsciiAndHtmlEntities()
+    {
+        static::assertSame('Ol', S::create('Öl', 'ASCII')->toAscii()->toString());
+        static::assertSame('&lt;b&gt;', S::create('&lt;b&gt;', 'HTML-ENTITIES')->toAscii()->toString());
+        static::assertSame('&lt;b&gt;', S::create('&lt;b&gt;', 'HTML-ENTITIES')->toTransliterate()->toString());
+        static::assertSame('&lt;b&gt;', S::create('&lt;b&gt;', 'HTML-ENTITIES')->utf8ify()->toString());
+        static::assertSame('&lt; -b', S::create('&lt; B', 'HTML-ENTITIES')->kebabCase()->toString());
+    }
+
+    /**
+     * The opposite of the results above.
+     */
+    public function testIsAndHasMethodsAreFalse()
+    {
+        foreach (['isAlpha' => "\xE41", 'isAlphanumeric' => "\xE4-", 'isBlank' => "\xE4", 'isHtml' => "\xE4", 'isLowerCase' => "\xC4", 'isPrintable' => "\xE4\x00", 'isPunctuation' => "\xE4", 'isUpperCase' => "\xE4", 'hasLowerCase' => "\xC4", 'hasUpperCase' => "\xE4"] as $method => $str) {
+            static::assertFalse(S::create($str, 'ISO-8859-1')->{$method}(), $method);
+        }
+    }
+
+    /**
+     * The result is always UTF-8, and is marked as such.
+     */
+    public function testUtf8ify()
+    {
+        $result = S::create("Gr\xF6\xDFe", 'ISO-8859-1')->utf8ify();
+
+        static::assertSame('Größe', $result->toString());
+        static::assertSame('UTF-8', $result->getEncoding());
+    }
+
+    /**
+     * These bytes are valid UTF-8, too: "\xE4\xA0\xA0" is U+4820, but in ISO-8859-1 "ä" and two non-breaking spaces.
+     */
+    public function testCharactersThatLookLikeUtf8()
+    {
+        $stringy = S::create("\xA0\xE4\xA0\xA0b\xA0", 'ISO-8859-1');
+
+        static::assertSame(["\xA0", "\xE4", "\xA0", "\xA0", 'b', "\xA0"], $stringy->chars());
+        static::assertSame("\xE4\xA0\xA0b", $stringy->trim()->toString());
+        static::assertSame("\xE4 b", $stringy->collapseWhitespace()->toString());
+        static::assertSame('U+00a0U+00e4U+00a0U+00a0U+0062U+00a0', $stringy->hexEncode()->toString());
+
+        // "\xDF\xAB" is U+07EB
+        $stringy = S::create("\xBBSpa\xDF\xAB", 'ISO-8859-1');
+
+        static::assertSame('spass', $stringy->slugify()->toString());
+        static::assertSame('spass', $stringy->urlify()->toString());
+        static::assertSame('>>Spass<<', $stringy->toAscii()->toString());
+        static::assertSame('>>Spass<<', $stringy->toTransliterate()->toString());
+        static::assertSame("\xBB\xAB", $stringy->extractSpecialCharacters()->toString());
+        static::assertSame('»Spaß«', $stringy->utf8ify()->toString());
     }
 
     /**
@@ -243,5 +366,17 @@ final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
     {
         static::assertSame('Bàř x', S::create('Bàř bàř')->replace('bàř', 'x')->toString());
         static::assertSame('x x', S::create('Bàř bàř')->replace('bàř', 'x', false)->toString());
+    }
+
+    /**
+     * @param string[] $strings
+     *
+     * @return string[]
+     */
+    private static function convert(array $strings, string $toEncoding, string $fromEncoding): array
+    {
+        return \array_map(static function (string $string) use ($toEncoding, $fromEncoding): string {
+            return \mb_convert_encoding($string, $toEncoding, $fromEncoding);
+        }, $strings);
     }
 }
