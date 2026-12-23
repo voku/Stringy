@@ -200,7 +200,8 @@ final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * A subclass can have methods with the names of private methods that converted the string.
+     * A subclass can have static methods with these names: before PHP 8, it is a fatal error if Stringy has a private
+     * method with the same name that is not static. So the methods of Stringy have longer names.
      */
     public function testSubclassWithStaticFromUtf8()
     {

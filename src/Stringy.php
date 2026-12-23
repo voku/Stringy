@@ -3856,7 +3856,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      * @psalm-mutation-free
      *
      * @return static
-     *                <p>Object whose $str has been converted to an URL slug.</p>
+     *                <p>Object whose $str has been converted to an URL slug, in the encoding of the string.</p>
      *
      * @phpstan-param ASCII::*_LANGUAGE_CODE $language
      *
@@ -4938,7 +4938,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      * @psalm-mutation-free
      *
      * @return static
-     *                <p>Object whose $str has been converted to an URL slug.</p>
+     *                <p>Object whose $str has been converted to an URL slug, in the encoding of the string.</p>
      *
      * @phpstan-param ASCII::*_LANGUAGE_CODE $language
      *

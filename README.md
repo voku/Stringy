@@ -3103,7 +3103,7 @@ pound ".</p>`
 chars.</p>`
 
 **Return:**
-- `static <p>Object whose $str has been converted to an URL slug.</p>`
+- `static <p>Object whose $str has been converted to an URL slug, in the encoding of the string.</p>`
 
 --------
 
@@ -3918,7 +3918,7 @@ s('Using strings like fòô bàř - 1$')->urlify(); // 'using-strings-like-foo-b
 - `bool $strToLower [optional] <p>string to lower. Default: true</p>`
 
 **Return:**
-- `static <p>Object whose $str has been converted to an URL slug.</p>`
+- `static <p>Object whose $str has been converted to an URL slug, in the encoding of the string.</p>`
 
 --------
 
