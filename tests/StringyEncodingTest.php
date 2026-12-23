@@ -44,6 +44,8 @@ final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
+     * The result in another encoding is the result in UTF-8, converted.
+     *
      * @dataProvider methodProvider
      *
      * @param array<int, mixed> $arguments
@@ -67,6 +69,9 @@ final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
         }
     }
 
+    /**
+     * $stringy[1] is a character of the encoding.
+     */
     public function testOffsetGetInTheEncoding()
     {
         $stringy = S::create("\xE4\xF6\xFC", 'ISO-8859-1');
@@ -75,6 +80,9 @@ final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
         static::assertSame("\xE4", $stringy[-3]);
     }
 
+    /**
+     * The length is the number of characters, not of bytes.
+     */
     public function testOffsetGetThrowsForTheLengthInTheEncoding()
     {
         $this->expectException(\OutOfBoundsException::class);
@@ -82,6 +90,9 @@ final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
         S::create("\x00\xE4\x00\xF6", 'UTF-16BE')->offsetGet(2);
     }
 
+    /**
+     * The characters are taken in the encoding of the string.
+     */
     public function testShuffleAndRandomStringInTheEncoding()
     {
         $chars = "\xE4\xF6\xFC\xDF";
@@ -95,6 +106,9 @@ final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
         static::assertSame(50, \strspn($random->toString(), $chars));
     }
 
+    /**
+     * Characters that are no UTF-8 stay as they are.
+     */
     public function testReplaceFirstAndLastKeepTheOtherCharacters()
     {
         $stringy = S::create("\xFCber D\xF6sseld\xF6rf", 'ISO-8859-1');
@@ -103,6 +117,9 @@ final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
         static::assertSame("\xFCber D\xF6sseld\xFCrf", $stringy->replaceLast("\xF6", "\xFC")->toString());
     }
 
+    /**
+     * The results are not marked as UTF-8 if they are not.
+     */
     public function testUrlMethodsAndWordsKeepTheEncoding()
     {
         foreach (['urlDecode', 'urlDecodeRaw', 'urlEncode', 'urlEncodeRaw'] as $method) {
@@ -121,6 +138,9 @@ final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
         static::assertSame('ISO-8859-1', $words[0]->getEncoding());
     }
 
+    /**
+     * A line break is a character like every other.
+     */
     public function testNthCountsLineBreaks()
     {
         static::assertSame("a\nc", S::create("ab\ndce")->nth(2)->toString());
@@ -131,6 +151,9 @@ final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
         static::assertSame('', S::create('')->nth(0)->toString());
     }
 
+    /**
+     * Not only the case of the letters in ASCII.
+     */
     public function testInIgnoresTheCaseOfAllLetters()
     {
         static::assertTrue(S::create('äÖ')->in('fÄöÜ', false));
@@ -138,6 +161,9 @@ final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
         static::assertFalse(S::create('ß')->in('fÄöÜ', false));
     }
 
+    /**
+     * in(), contains() and the others ignore the case in the encoding of the string.
+     */
     public function testSearchIgnoringTheCaseInTheEncoding()
     {
         // "\xC4" is "Ä", "\xE4" is "ä" and "\xF6" is "ö"
@@ -165,6 +191,9 @@ final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
         static::assertTrue($cafe->endsWithAny(['x', "\xC9"], false));
     }
 
+    /**
+     * The default "…" is used in the encoding of the string, or stays UTF-8.
+     */
     public function testDefaultAddOnInTheEncoding()
     {
         // "\x85" is "…"
@@ -173,6 +202,9 @@ final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
         static::assertSame('foo…', S::create('foo bar', 'ASCII')->shortenAfterWord(5)->toString());
     }
 
+    /**
+     * "0" is a string like every other.
+     */
     public function testZeroIsAString()
     {
         static::assertSame('Foo', S::create('0Foo')->removeLeft('0')->toString());
@@ -182,6 +214,9 @@ final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
         static::assertSame('Foo 0 Bar', S::create('foo 0 bar')->titleizeForHumans(['0'])->toString());
     }
 
+    /**
+     * Numbers work as keys of $replacements.
+     */
     public function testReplacementsWithNumbersAsKeys()
     {
         // PHP makes integers of the keys "1" and "2"
@@ -193,6 +228,9 @@ final class StringyEncodingTest extends \PHPUnit\Framework\TestCase
         static::assertSame('c', S::create('a')->urlify('-', 'en', ['a' => 'b', 'b' => 'c'])->toString());
     }
 
+    /**
+     * An empty needle is only found in an empty string.
+     */
     public function testReplaceWithEmptyStrings()
     {
         static::assertSame('foo', S::create('')->replace('', 'foo')->toString());
