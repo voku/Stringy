@@ -147,15 +147,19 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      */
     public function after(string $string): self
     {
+        // every limit < 0 means no limit
+        // @infection-ignore-all
         $strArray = UTF8::str_split_pattern(
             $this->str,
-            $string
+            $string,
+            -1,
+            $this->encoding
         );
 
         unset($strArray[0]);
 
         return new static(
-            \implode(' ', $strArray),
+            \implode($this->convertFromUtf8(' '), $strArray),
             $this->encoding
         );
     }
@@ -486,7 +490,8 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
         $strArray = UTF8::str_split_pattern(
             $this->str,
             $string,
-            1
+            1,
+            $this->encoding
         );
 
         return new static(
@@ -695,7 +700,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
     public function capitalizePersonalName(): self
     {
         return static::create(
-            $this->utf8::str_capitalize_name($this->str),
+            $this->utf8::str_capitalize_name($this->str, $this->encoding),
             $this->encoding
         );
     }
@@ -715,7 +720,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
     public function chars(): array
     {
         /** @var string[] */
-        return $this->utf8::str_split($this->str);
+        return $this->utf8::chars($this->str, $this->encoding);
     }
 
     /**
@@ -740,7 +745,9 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
             throw new \InvalidArgumentException('The chunk length must be greater than zero.');
         }
 
-        $chunks = $this->utf8::str_split($this->str, $length);
+        // without the functions of mbstring, the result is the same
+        // @infection-ignore-all
+        $chunks = $this->utf8::str_split($this->str, $length, false, true, $this->encoding);
 
         foreach ($chunks as &$value) {
             $value = static::create($value, $this->encoding);
@@ -795,7 +802,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
     public function collapseWhitespace(): self
     {
         return static::create(
-            $this->utf8::collapse_whitespace($this->str),
+            $this->utf8::collapse_whitespace($this->str, $this->encoding),
             $this->encoding
         );
     }
@@ -1538,7 +1545,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      */
     public function hasLowerCase(): bool
     {
-        return $this->utf8::has_lowercase($this->str);
+        return $this->utf8::has_lowercase($this->str, $this->encoding);
     }
 
     /**
@@ -1555,7 +1562,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      */
     public function hasUpperCase(): bool
     {
-        return $this->utf8::has_uppercase($this->str);
+        return $this->utf8::has_uppercase($this->str, $this->encoding);
     }
 
     /**
@@ -1590,16 +1597,16 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      */
     public function hexDecode(): self
     {
-        $string = \preg_replace_callback(
+        $string = (string) \preg_replace_callback(
             '/\\\\x(?<hex>[0-9A-Fa-f]+)/',
             function (array $matched) {
                 return $this->utf8::hex_to_chr($matched['hex']);
             },
-            $this->str
+            $this->convertToUtf8($this->str)
         );
 
         return static::create(
-            $string,
+            $this->convertFromUtf8($string),
             $this->encoding
         );
     }
@@ -1617,7 +1624,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
     public function hexEncode(): self
     {
         $string = \array_reduce(
-            $this->chars(),
+            $this->utf8::chars($this->convertToUtf8($this->str)),
             function (string $str, string $char) {
                 return $str . $this->utf8::chr_to_hex($char);
             },
@@ -1625,7 +1632,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
         );
 
         return static::create(
-            $string,
+            $this->convertFromUtf8($string),
             $this->encoding
         );
     }
@@ -1790,7 +1797,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
     public function humanize(): self
     {
         return static::create(
-            $this->utf8::str_humanize($this->str),
+            $this->utf8::str_humanize($this->str, $this->encoding),
             $this->encoding
         );
     }
@@ -1978,7 +1985,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
             return true;
         }
 
-        $quotedPattern = \preg_quote($pattern, '/');
+        $quotedPattern = \preg_quote($this->convertToUtf8($pattern), '/');
         $replaceWildCards = \str_replace('\*', '.*', $quotedPattern);
 
         return $this->matchesPattern('^' . $replaceWildCards . '\z');
@@ -1998,7 +2005,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      */
     public function isAlpha(): bool
     {
-        return $this->utf8::is_alpha($this->str);
+        return $this->utf8::is_alpha($this->str, $this->encoding);
     }
 
     /**
@@ -2015,7 +2022,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      */
     public function isAlphanumeric(): bool
     {
-        return $this->utf8::is_alphanumeric($this->str);
+        return $this->utf8::is_alphanumeric($this->str, $this->encoding);
     }
 
     /**
@@ -2085,7 +2092,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      */
     public function isBlank(): bool
     {
-        return $this->utf8::is_blank($this->str);
+        return $this->utf8::is_blank($this->str, $this->encoding);
     }
 
     /**
@@ -2275,7 +2282,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      */
     public function isHtml(): bool
     {
-        return $this->utf8::is_html($this->str);
+        return $this->utf8::is_html($this->str, $this->encoding);
     }
 
     /**
@@ -2319,7 +2326,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      */
     public function isLowerCase(): bool
     {
-        return $this->utf8::is_lowercase($this->str);
+        return $this->utf8::is_lowercase($this->str, $this->encoding);
     }
 
     /**
@@ -2368,7 +2375,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      */
     public function isPrintable(): bool
     {
-        return $this->utf8::is_printable($this->str);
+        return $this->utf8::is_printable($this->str, false, $this->encoding);
     }
 
     /**
@@ -2383,7 +2390,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      */
     public function isPunctuation(): bool
     {
-        return $this->utf8::is_punctuation($this->str);
+        return $this->utf8::is_punctuation($this->str, $this->encoding);
     }
 
     /**
@@ -2436,7 +2443,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      */
     public function isUpperCase(): bool
     {
-        return $this->utf8::is_uppercase($this->str);
+        return $this->utf8::is_uppercase($this->str, $this->encoding);
     }
 
     /**
@@ -2539,7 +2546,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
             $this->words('', true)
         );
 
-        return new static(\implode('-', $words), $this->encoding);
+        return new static(\implode($this->convertFromUtf8('-'), $words), $this->encoding);
     }
 
     /**
@@ -2678,7 +2685,8 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
                 $break,
                 true,
                 $add_final_break,
-                $delimiter
+                $delimiter,
+                $this->encoding
             ),
             $this->encoding
         );
@@ -2723,7 +2731,8 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
                 $break,
                 false,
                 $add_final_break,
-                $delimiter
+                $delimiter,
+                $this->encoding
             ),
             $this->encoding
         );
@@ -2746,7 +2755,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      */
     public function lines(): array
     {
-        $strings = $this->utf8::str_to_lines($this->str);
+        $strings = $this->utf8::str_to_lines($this->str, false, null, $this->encoding);
         /** @noinspection AlterInForeachInspection */
         foreach ($strings as &$str) {
             $str = static::create($str, $this->encoding);
@@ -3012,12 +3021,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
     public function extractSpecialCharacters(): self
     {
         // no letter, no digit, no space
-        \preg_match_all('/[^\p{L}0-9\s]/u', $this->str, $matches);
-
-        return static::create(
-            \implode('', $matches[0]),
-            $this->encoding
-        );
+        return $this->regexReplace($this->convertFromUtf8('[\p{L}0-9\s]+'), '');
     }
 
     /**
@@ -3333,7 +3337,8 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
                 $pattern,
                 $replacement,
                 $options,
-                $delimiter
+                $delimiter,
+                $this->encoding
             ),
             $this->encoding
         );
@@ -3504,7 +3509,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
         }
 
         return static::create(
-            $this->utf8::replace($this->str, $search, $replacement, $caseSensitive),
+            $this->utf8::replace($this->str, $search, $replacement, $caseSensitive, $this->encoding),
             $this->encoding
         );
     }
@@ -3528,7 +3533,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
     public function replaceAll(array $search, $replacement, bool $caseSensitive = true): self
     {
         return static::create(
-            $this->utf8::replace_all($this->str, $search, $replacement, $caseSensitive),
+            $this->utf8::replace_all($this->str, $search, $replacement, $caseSensitive, $this->encoding),
             $this->encoding
         );
     }
@@ -3851,7 +3856,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      * @psalm-mutation-free
      *
      * @return static
-     *                <p>Object whose $str has been converted to an URL slug.</p>
+     *                <p>Object whose $str has been converted to an URL slug, in the encoding of the string.</p>
      *
      * @phpstan-param ASCII::*_LANGUAGE_CODE $language
      *
@@ -3866,15 +3871,15 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
         bool $use_transliterate = false
     ): self {
         return static::create(
-            $this->ascii::to_slugify(
-                $this->str,
-                $separator,
+            $this->convertFromUtf8($this->ascii::to_slugify(
+                $this->convertToUtf8($this->str),
+                $separator === '-' ? $separator : $this->convertToUtf8($separator),
                 $language,
-                $replacements,
+                $this->convertReplacementsToUtf8($replacements),
                 $replace_extra_symbols,
                 $use_str_to_lower,
                 $use_transliterate
-            ),
+            )),
             $this->encoding
         );
     }
@@ -3898,7 +3903,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
             $this->words('', true)
         );
 
-        return new static(\implode('_', $words), $this->encoding);
+        return new static(\implode($this->convertFromUtf8('_'), $words), $this->encoding);
     }
 
     /**
@@ -3966,11 +3971,9 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
             return [];
         }
 
-        if ($limit === null) {
-            $array = $this->utf8::str_split_pattern($this->str, $pattern);
-        } else {
-            $array = $this->utf8::str_split_pattern($this->str, $pattern, $limit);
-        }
+        // every limit < 0 means no limit
+        // @infection-ignore-all
+        $array = $this->utf8::str_split_pattern($this->str, $pattern, $limit ?? -1, $this->encoding);
 
         foreach ($array as &$value) {
             $value = static::create($value, $this->encoding);
@@ -4100,7 +4103,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
     public function stripWhitespace(): self
     {
         return static::create(
-            $this->utf8::strip_whitespace($this->str),
+            $this->utf8::strip_whitespace($this->str, $this->encoding),
             $this->encoding
         );
     }
@@ -4119,7 +4122,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
     public function stripeCssMediaQueries(): self
     {
         return static::create(
-            $this->utf8::css_stripe_media_queries($this->str),
+            $this->utf8::css_stripe_media_queries($this->str, $this->encoding),
             $this->encoding
         );
     }
@@ -4138,7 +4141,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
     public function stripeEmptyHtmlTags(): self
     {
         return static::create(
-            $this->utf8::html_stripe_empty_tags($this->str),
+            $this->utf8::html_stripe_empty_tags($this->str, $this->encoding),
             $this->encoding
         );
     }
@@ -4431,11 +4434,11 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
     public function toAscii(string $language = 'en', bool $removeUnsupported = true): self
     {
         return static::create(
-            $this->ascii::to_ascii(
-                $this->str,
+            $this->convertFromUtf8($this->ascii::to_ascii(
+                $this->convertToUtf8($this->str),
                 $language,
                 $removeUnsupported
-            ),
+            )),
             $this->encoding
         );
     }
@@ -4601,7 +4604,11 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
     public function toTransliterate(bool $strict = false, string $unknown = '?'): self
     {
         return static::create(
-            $this->ascii::to_transliterate($this->str, $unknown, $strict),
+            $this->convertFromUtf8($this->ascii::to_transliterate(
+                $this->convertToUtf8($this->str),
+                $unknown === '?' ? $unknown : $this->convertToUtf8($unknown),
+                $strict
+            )),
             $this->encoding
         );
     }
@@ -4648,7 +4655,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
     public function trim(?string $chars = null): self
     {
         return static::create(
-            $this->utf8::trim($this->str, $chars),
+            $this->utf8::trim($this->str, $chars, $this->encoding),
             $this->encoding
         );
     }
@@ -4672,7 +4679,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
     public function trimLeft(?string $chars = null): self
     {
         return static::create(
-            $this->utf8::ltrim($this->str, $chars),
+            $this->utf8::ltrim($this->str, $chars, $this->encoding),
             $this->encoding
         );
     }
@@ -4696,7 +4703,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
     public function trimRight(?string $chars = null): self
     {
         return static::create(
-            $this->utf8::rtrim($this->str, $chars),
+            $this->utf8::rtrim($this->str, $chars, $this->encoding),
             $this->encoding
         );
     }
@@ -4931,7 +4938,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      * @psalm-mutation-free
      *
      * @return static
-     *                <p>Object whose $str has been converted to an URL slug.</p>
+     *                <p>Object whose $str has been converted to an URL slug, in the encoding of the string.</p>
      *
      * @phpstan-param ASCII::*_LANGUAGE_CODE $language
      *
@@ -4943,13 +4950,15 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
         array $replacements = [],
         bool $strToLower = true
     ): self {
+        $replacements = $this->convertReplacementsToUtf8($replacements);
+
         return static::create(
-            URLify::slug(
-                \str_replace(\array_keys($replacements), $replacements, $this->str),
+            $this->convertFromUtf8(URLify::slug(
+                \str_replace(\array_keys($replacements), $replacements, $this->convertToUtf8($this->str)),
                 $language,
-                $separator,
+                $separator === '-' ? $separator : $this->convertToUtf8($separator),
                 $strToLower
-            ),
+            )),
             $this->encoding
         );
     }
@@ -4967,7 +4976,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      */
     public function utf8ify(): self
     {
-        return static::create($this->utf8::cleanup($this->str), $this->encoding);
+        return static::create($this->utf8::cleanup($this->convertToUtf8($this->str)), 'UTF-8');
     }
 
     /**
@@ -4991,20 +5000,13 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
         bool $remove_empty_values = false,
         ?int $remove_short_values = null
     ): array {
-        if ($remove_short_values === null) {
-            $strings = $this->utf8::str_to_words(
-                $this->str,
-                $char_list,
-                $remove_empty_values
-            );
-        } else {
-            $strings = $this->utf8::str_to_words(
-                $this->str,
-                $char_list,
-                $remove_empty_values,
-                $remove_short_values
-            );
-        }
+        $strings = $this->utf8::str_to_words(
+            $this->str,
+            $char_list,
+            $remove_empty_values,
+            $remove_short_values,
+            $this->encoding
+        );
 
         /** @noinspection AlterInForeachInspection */
         foreach ($strings as &$string) {
@@ -5089,7 +5091,7 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
     /**
      * Returns true if $str matches the supplied pattern, false otherwise.
      *
-     * @param string $pattern <p>Regex pattern to match against.</p>
+     * @param string $pattern <p>Regex pattern to match against, in UTF-8.</p>
      *
      * @psalm-mutation-free
      *
@@ -5098,6 +5100,55 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      */
     protected function matchesPattern(string $pattern): bool
     {
-        return $this->utf8::str_matches_pattern($this->str, $pattern);
+        return $this->utf8::str_matches_pattern($this->convertToUtf8($this->str), $pattern);
+    }
+
+    /**
+     * A string in UTF-8, e.g. the result of a method that only knows UTF-8, in the encoding of this string.
+     *
+     * @param string $str
+     *
+     * @psalm-mutation-free
+     *
+     * @return string
+     */
+    private function convertFromUtf8(string $str): string
+    {
+        return $this->encoding === 'UTF-8' ? $str : $this->utf8::encode($this->encoding, $str, false, 'UTF-8', false);
+    }
+
+    /**
+     * A string in the encoding of this string, in UTF-8.
+     *
+     * HTML-ENTITIES: the string stays as it is, so that "&lt;" never becomes "<".
+     *
+     * @param string $str
+     *
+     * @psalm-mutation-free
+     *
+     * @return string
+     */
+    private function convertToUtf8(string $str): string
+    {
+        return \in_array($this->encoding, ['UTF-8', 'HTML-ENTITIES', 'HTML'], true)
+            ? $str
+            : $this->utf8::encode('UTF-8', $str, false, $this->encoding, false);
+    }
+
+    /**
+     * @param array<string, string> $replacements <p>In the encoding of this string.</p>
+     *
+     * @psalm-mutation-free
+     *
+     * @return array<string, string>
+     */
+    private function convertReplacementsToUtf8(array $replacements): array
+    {
+        $return = [];
+        foreach ($replacements as $search => $replacement) {
+            $return[$this->convertToUtf8((string) $search)] = $this->convertToUtf8((string) $replacement);
+        }
+
+        return $return;
     }
 }
