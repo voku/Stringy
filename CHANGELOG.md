@@ -1,6 +1,6 @@
 # Changelog
 
-### 8.2.0 (unreleased)
+### 8.2.0 (2026-12-23)
 - update vendor lib "voku/portable-utf8" to "^7.1.7" and "voku/portable-ascii" to "^3.1.2": what Stringy did on its own is now done there, and Stringy calls it: "at()", "offsetGet()", "in()", "replace()", "replaceAll()", "surround()", "toSpaces()", "toTabs()" and "underscored()"
 - changed (output): "voku/portable-ascii" 3.1.1 and 3.1.2 change some slugs and results of "toAscii()": e.g. "ǯuâkk" -> "zuakk" (was "uakk") and "বাড়ি" -> "bari" (was "badi"), see its CHANGELOG. "titleize()" ends a word with "ς": "ΩΣ" -> "Ως" (was "Ωσ"), before PHP 8.3 also "ΟΔΟΣ" -> "Οδος" (was "Οδοσ")
 - fix: methods keep the encoding of the string: the results of "afterFirst()", "afterLast()", "beforeLast()", "pad()", "padBoth()", "padLeft()", "padRight()", "words()", the "...IgnoreCase()" variants, "urlDecode()", "urlDecodeRaw()", "urlEncode()" and "urlEncodeRaw()" were always marked as UTF-8 (encoded URL text is ASCII, also for UTF-16 and UTF-32)
