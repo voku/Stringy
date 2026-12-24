@@ -3845,7 +3845,9 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      * </code>
      *
      * @param string                $separator             [optional] <p>The string used to replace whitespace.</p>
-     * @param string                $language              [optional] <p>Language of the source string.</p>
+     * @param string                $language              [optional] <p>Language of the source string, also with a
+     *                                                     region, e.g. "uk_UA". (default is 'en') |
+     *                                                     ASCII::*_LANGUAGE_CODE</p>
      * @param array<string, string> $replacements          [optional] <p>A map of replaceable strings.</p>
      * @param bool                  $replace_extra_symbols [optional]  <p>Add some more replacements e.g. "£" with "
      *                                                     pound ".</p>
@@ -3857,8 +3859,6 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      *
      * @return static
      *                <p>Object whose $str has been converted to an URL slug, in the encoding of the string.</p>
-     *
-     * @phpstan-param ASCII::*_LANGUAGE_CODE $language
      *
      * @noinspection PhpTooManyParametersInspection
      */
@@ -4420,7 +4420,8 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      * s('fòôbàř')->toAscii(); // 'foobar'
      * </code>
      *
-     * @param string $language          [optional] <p>Language of the source string.</p>
+     * @param string $language          [optional] <p>Language of the source string, also with a region,
+     *                                  e.g. "uk_UA". (default is 'en') | ASCII::*_LANGUAGE_CODE</p>
      * @param bool   $removeUnsupported [optional] <p>Whether or not to remove the
      *                                  unsupported characters.</p>
      *
@@ -4428,8 +4429,6 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      *
      * @return static
      *                <p>Object whose $str contains only ASCII characters.</p>
-     *
-     * @phpstan-param ASCII::*_LANGUAGE_CODE $language
      */
     public function toAscii(string $language = 'en', bool $removeUnsupported = true): self
     {
@@ -4931,7 +4930,8 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      * </code>
      *
      * @param string                $separator    [optional] <p>The string used to replace whitespace. Default: '-'</p>
-     * @param string                $language     [optional] <p>The language for the url. Default: 'en'</p>
+     * @param string                $language     [optional] <p>The language for the url, also with a region,
+     *                                            e.g. "uk_UA". Default: 'en' | ASCII::*_LANGUAGE_CODE</p>
      * @param array<string, string> $replacements [optional] <p>A map of replaceable strings.</p>
      * @param bool                  $strToLower   [optional] <p>string to lower. Default: true</p>
      *
@@ -4939,8 +4939,6 @@ class Stringy implements \ArrayAccess, \Countable, \IteratorAggregate, \JsonSeri
      *
      * @return static
      *                <p>Object whose $str has been converted to an URL slug, in the encoding of the string.</p>
-     *
-     * @phpstan-param ASCII::*_LANGUAGE_CODE $language
      *
      * @psalm-suppress ImpureMethodCall :/
      */
