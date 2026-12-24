@@ -3094,7 +3094,7 @@ s('Using strings like fòô bàř')->slugify(); // 'using-strings-like-foo-bar'
 
 **Parameters:**
 - `string $separator [optional] <p>The string used to replace whitespace.</p>`
-- `ASCII::*_LANGUAGE_CODE $language [optional] <p>Language of the source string.</p>`
+- `string $language [optional] <p>Language of the source string, also with a region, e.g. "uk_UA". (default is 'en') | ASCII::*_LANGUAGE_CODE</p>`
 - `array<string, string> $replacements [optional] <p>A map of replaceable strings.</p>`
 - `bool $replace_extra_symbols [optional]  <p>Add some more replacements e.g. "£" with "
 pound ".</p>`
@@ -3492,7 +3492,7 @@ s('fòôbàř')->toAscii(); // 'foobar'
 </code>
 
 **Parameters:**
-- `ASCII::*_LANGUAGE_CODE $language [optional] <p>Language of the source string.</p>`
+- `string $language [optional] <p>Language of the source string, also with a region, e.g. "uk_UA". (default is 'en') | ASCII::*_LANGUAGE_CODE</p>`
 - `bool $removeUnsupported [optional] <p>Whether or not to remove the
 unsupported characters.</p>`
 
@@ -3913,7 +3913,7 @@ s('Using strings like fòô bàř - 1$')->urlify(); // 'using-strings-like-foo-b
 
 **Parameters:**
 - `string $separator [optional] <p>The string used to replace whitespace. Default: '-'</p>`
-- `string $language [optional] <p>The language for the url. Default: 'en'</p>`
+- `string $language [optional] <p>The language for the url, also with a region, e.g. "uk_UA". Default: 'en' | ASCII::*_LANGUAGE_CODE</p>`
 - `array<string, string> $replacements [optional] <p>A map of replaceable strings.</p>`
 - `bool $strToLower [optional] <p>string to lower. Default: true</p>`
 

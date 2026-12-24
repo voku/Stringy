@@ -3907,6 +3907,17 @@ final class StringyTest extends \PHPUnit\Framework\TestCase
         static::assertSame($str, $stringy->toString());
     }
 
+    public function testLanguageWithRegion()
+    {
+        foreach (['uk', 'uk_UA', 'uk-UA'] as $language) {
+            static::assertSame('Kyiv', S::create('Київ')->toAscii($language)->toString(), $language);
+            static::assertSame('kyiv', S::create('Київ')->slugify('-', $language)->toString(), $language);
+            static::assertSame('kyiv', S::create('Київ')->urlify('-', $language)->toString(), $language);
+        }
+
+        static::assertSame('Kiiv', S::create('Київ')->toAscii('en')->toString());
+    }
+
     public function testLettersOfPortableAscii31()
     {
         $testArray = [
