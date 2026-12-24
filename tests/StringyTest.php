@@ -6095,7 +6095,9 @@ final class StringyTest extends \PHPUnit\Framework\TestCase
         static::assertSame('?foo', S::create($invalid)->toLowerCase()->toString());
         static::assertSame('déjà σσς', S::create('DÉJÀ Σσς')->toLowerCase()->toString());
         if (\PHP_VERSION_ID >= 70300) {
-            static::assertSame('A SS', S::create('a ß')->titleize()->toString());
+            static::assertSame('A Öß', S::create('a öß')->titleize()->toString());
+            // "SS" or "Ss", depending on the version of portable-utf8, but not "ẞ"
+            static::assertSame('A SS', S::create('a ß')->titleize()->toUpperCase()->toString());
             static::assertSame('WEISS', S::create('weiß')->toUpperCase()->toString());
             static::assertSame('WEIẞ', S::create('weiß')->toUpperCase(true)->toString());
         }
