@@ -2971,7 +2971,7 @@ s('Using strings like fòô bàř')->slugify(); // 'using-strings-like-foo-bar'
 - `string $separator [optional] <p>The string used to replace whitespace.</p>`
 - `string $language [optional] <p>Language of the source string, also with a region, e.g. "uk_UA". (default is 'en') | ASCII::*_LANGUAGE_CODE</p>`
 - `array<string, string> $replacements [optional] <p>A map of replaceable strings.</p>`
-- `bool $replace_extra_symbols [optional] <p>Add some more replacements e.g. "£" with " * pound ".</p>`
+- `bool $replace_extra_symbols [optional] <p>Add some more replacements e.g. "£" with " pound ".</p>`
 - `bool $use_str_to_lower [optional] <p>Use "string to lower" for the input.</p>`
 - `bool $use_transliterate [optional] <p>Use ASCII::to_transliterate() for unknown chars.</p>`
 
